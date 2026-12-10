@@ -11,8 +11,9 @@
   accounts:['가상계좌 관리','insight/accounts.html'],ledger:['원장 상세','insight/account-detail.html'],reader:['브리핑 원문','insight/briefing-detail.html'],
   board:['브리핑 게시판','insight/briefings/'],research:['연구보고서','research/'],corporate:['회사 홈페이지','/'],corporate_about:['회사 소개','company/'],operations:['운영 관리','insight/analysis.html#operations']
  };
- const quick=publicSite?[['home'],['market'],['calendar'],['discovery'],['accounts','큐로 모의계좌'],['board'],['research']]:[['home'],['accounts'],['reader'],['ledger'],['board'],['research']];
- const groups=publicSite?[['시장',['home','market','calendar']],['투자',['discovery','accounts','ledger']],['자료',['reader','board','research']],['회사',['corporate','corporate_about']]]:[['시장',['home','market','calendar']],['투자',['discovery','stock','portfolio','accounts','ledger']],['자료·운영',['reader','board','research','operations']]];
+ const researchSite=location.pathname.startsWith('/research/');
+ const quick=researchSite?[['research'],['corporate_about']]:publicSite?[['home'],['market'],['calendar'],['discovery'],['accounts','큐로 모의계좌'],['board'],['research']]:[['home'],['accounts'],['reader'],['ledger'],['board'],['research']];
+ const groups=researchSite?[['연구',['research']],['회사',['corporate','corporate_about']]]:publicSite?[['시장',['home','market','calendar']],['투자',['discovery','accounts','ledger']],['자료',['reader','board','research']],['회사',['corporate','corporate_about']]]:[['시장',['home','market','calendar']],['투자',['discovery','stock','portfolio','accounts','ledger']],['자료·운영',['reader','board','research','operations']]];
  if(publicSite){pages.accounts[0]='큐로 모의계좌';pages.ledger[0]='큐로 원장 상세';}
  const relative=location.pathname.startsWith(base.pathname)?location.pathname.slice(base.pathname.length):'';
  const main=document.querySelector('main');if(!main)return;
@@ -38,14 +39,14 @@
  }
  function link(key,label){const a=make('a','qty-nav-link',label||pages[key][0]);a.dataset.qtyiRoute=key;const refresh=()=>{a.href=new URL(pages[key][1]+routeHash(key),base).href};refresh();for(const event of ['focus','pointerdown','click'])a.addEventListener(event,refresh);return a}
  retain(header);retain(side);header.classList.add('qtyi-common-header');side.classList.add('qtyi-common-sidebar');side.id=side.id||'qtyi-common-sidebar';
- const bar=make('div','qty-nav-bar'),brand=make('a','qty-nav-brand');brand.href=new URL(pages.home[1],base).href;brand.setAttribute('aria-label','QTY Insight 홈');brand.append(make('strong','', 'QTY'),make('small','', 'INSIGHT'));
+ const bar=make('div','qty-nav-bar'),brand=make('a','qty-nav-brand');brand.href=new URL(pages[researchSite?'research':'home'][1],base).href;brand.setAttribute('aria-label',researchSite?'QTY Research Lab 홈':'QTY Insight 홈');brand.append(make('strong','', 'QTY'),make('small','',researchSite?'RESEARCH LAB':'INSIGHT'));
  const top=make('div','qty-nav-quick');top.setAttribute('role','navigation');top.setAttribute('aria-label','주 메뉴');for(const [key,label] of quick)top.append(link(key,label));
  const tools=make('div','qty-nav-tools'),badge=make('span','qty-nav-readonly','조회 전용'),menu=make('button','qty-nav-menu','☰ 전체 메뉴');menu.type='button';menu.setAttribute('aria-controls',side.id);menu.setAttribute('aria-expanded','false');tools.append(badge,menu);bar.append(brand,top,tools);header.append(bar);
- const section=make('div','qty-nav-side-content'),nav=make('div','qty-nav-side-links');nav.setAttribute('role','navigation');nav.setAttribute('aria-label','전체 메뉴');section.append(make('div','qty-nav-caption','워크스페이스'));
+ const section=make('div','qty-nav-side-content'),nav=make('div','qty-nav-side-links');nav.setAttribute('role','navigation');nav.setAttribute('aria-label','전체 메뉴');section.append(make('div','qty-nav-caption',researchSite?'연구보고서':'워크스페이스'));
  for(const [title,keys] of groups){const group=make('div','qty-nav-group');group.append(make('div','qty-nav-group-title',title));for(const key of keys)group.append(link(key));nav.append(group)}
  section.append(nav,make('div','qty-nav-source','데이터 출처 · QTY'));side.append(section);
  for(const n of main.querySelectorAll('.qtyi-mobile-info-menu,:scope > .qtyi-routebar')){n.dataset.qtyiNavLegacy='';n.hidden=true;n.inert=true}
- function select(){const k=current();if(k!=='research'||['research/','research/index.html'].includes(relative))document.title=pages[k][0]+' · QTY Insight';for(const a of [ ...top.querySelectorAll('[data-qtyi-route]'),...nav.querySelectorAll('[data-qtyi-route]')]){a.href=new URL(pages[a.dataset.qtyiRoute][1]+routeHash(a.dataset.qtyiRoute),base).href;const on=a.dataset.qtyiRoute===k;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+ function select(){const k=current();if(k!=='research'||['research/','research/index.html'].includes(relative))document.title=pages[k][0]+(researchSite?' · QTY Research Lab':' · QTY Insight');for(const a of [ ...top.querySelectorAll('[data-qtyi-route]'),...nav.querySelectorAll('[data-qtyi-route]')]){a.href=new URL(pages[a.dataset.qtyiRoute][1]+routeHash(a.dataset.qtyiRoute),base).href;const on=a.dataset.qtyiRoute===k;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
  function close(){delete root.dataset.qtyiMenuOpen;menu.setAttribute('aria-expanded','false')}
  menu.addEventListener('click',()=>{const open=root.dataset.qtyiMenuOpen!=='true';if(open){root.dataset.qtyiMenuOpen='true';menu.setAttribute('aria-expanded','true');nav.querySelector('[aria-current=page],a')?.focus()}else close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.dataset.qtyiMenuOpen==='true'){close();menu.focus()}});document.addEventListener('pointerdown',e=>{if(root.dataset.qtyiMenuOpen==='true'&&!side.contains(e.target)&&!menu.contains(e.target))close()});
